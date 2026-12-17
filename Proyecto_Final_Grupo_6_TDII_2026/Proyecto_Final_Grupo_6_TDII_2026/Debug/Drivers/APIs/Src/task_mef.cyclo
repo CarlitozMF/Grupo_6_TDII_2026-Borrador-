@@ -1,0 +1,21 @@
+../Drivers/CMSIS/Include/core_cm4.h:1938:34:__NVIC_SystemReset	1
+C:/Users/Carlitoz MF/Documents/Microcontroladores/Tecnicas_Digitales2-2026/Proyecto_Final_Grupo_6_TDII_2026/Proyecto_Final_Grupo_6_TDII_2026/Drivers/APIs/Inc/time_service.h:84:24:Time_Cycles	1
+../Drivers/APIs/Src/task_mef.c:97:13:MEF_StateName	2
+../Drivers/APIs/Src/task_mef.c:98:13:MEF_GetState	1
+../Drivers/APIs/Src/task_mef.c:102:13:go	1
+../Drivers/APIs/Src/task_mef.c:114:13:step_begin	1
+../Drivers/APIs/Src/task_mef.c:116:13:step_end	4
+../Drivers/APIs/Src/task_mef.c:130:13:led_error	1
+../Drivers/APIs/Src/task_mef.c:143:13:safe_reset	0
+../Drivers/APIs/Src/task_mef.c:154:6:MEF_Init	1
+../Drivers/APIs/Src/task_mef.c:162:13:st_reset	1
+../Drivers/APIs/Src/task_mef.c:171:13:st_init	4
+../Drivers/APIs/Src/task_mef.c:190:13:st_idle	2
+../Drivers/APIs/Src/task_mef.c:199:13:st_acq	1
+../Drivers/APIs/Src/task_mef.c:207:13:st_control	1
+../Drivers/APIs/Src/task_mef.c:215:13:st_log	1
+../Drivers/APIs/Src/task_mef.c:223:13:st_comm	1
+../Drivers/APIs/Src/task_mef.c:234:13:update_mode	3
+../Drivers/APIs/Src/task_mef.c:244:13:st_cycle_end	2
+../Drivers/APIs/Src/task_mef.c:267:13:st_error	11
+../Drivers/APIs/Src/task_mef.c:311:6:MEF_Update	12

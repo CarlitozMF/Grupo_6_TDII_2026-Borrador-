@@ -1,0 +1,21 @@
+../Drivers/CMSIS/Include/core_cm4.h:1938:34:__NVIC_SystemReset	4	static,ignoring_inline_asm
+C:/Users/Carlitoz MF/Documents/Microcontroladores/Tecnicas_Digitales2-2026/Proyecto_Final_Grupo_6_TDII_2026/Proyecto_Final_Grupo_6_TDII_2026/Drivers/APIs/Inc/time_service.h:84:24:Time_Cycles	4	static
+../Drivers/APIs/Src/task_mef.c:97:13:MEF_StateName	16	static
+../Drivers/APIs/Src/task_mef.c:98:13:MEF_GetState	4	static
+../Drivers/APIs/Src/task_mef.c:102:13:go	16	static
+../Drivers/APIs/Src/task_mef.c:114:13:step_begin	8	static
+../Drivers/APIs/Src/task_mef.c:116:13:step_end	32	static
+../Drivers/APIs/Src/task_mef.c:130:13:led_error	16	static
+../Drivers/APIs/Src/task_mef.c:143:13:safe_reset	16	static
+../Drivers/APIs/Src/task_mef.c:154:6:MEF_Init	4	static
+../Drivers/APIs/Src/task_mef.c:162:13:st_reset	8	static
+../Drivers/APIs/Src/task_mef.c:171:13:st_init	8	static
+../Drivers/APIs/Src/task_mef.c:190:13:st_idle	8	static
+../Drivers/APIs/Src/task_mef.c:199:13:st_acq	8	static
+../Drivers/APIs/Src/task_mef.c:207:13:st_control	8	static
+../Drivers/APIs/Src/task_mef.c:215:13:st_log	8	static
+../Drivers/APIs/Src/task_mef.c:223:13:st_comm	8	static
+../Drivers/APIs/Src/task_mef.c:234:13:update_mode	16	static
+../Drivers/APIs/Src/task_mef.c:244:13:st_cycle_end	8	static
+../Drivers/APIs/Src/task_mef.c:267:13:st_error	24	static
+../Drivers/APIs/Src/task_mef.c:311:6:MEF_Update	8	static

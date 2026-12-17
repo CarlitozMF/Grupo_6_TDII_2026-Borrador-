@@ -1,19 +1,13 @@
 /* USER CODE BEGIN Header */
 /**
- ******************************************************************************
- * @file           : main.c
- * @brief          : Main program body
- ******************************************************************************
- * @attention
- *
- * Copyright (c) 2026 STMicroelectronics.
- * All rights reserved.
- *
- * This software is licensed under terms that can be found in the LICENSE file
- * in the root directory of this software component.
- * If no LICENSE file comes with this software, it is provided AS-IS.
- *
- ******************************************************************************
+ * @file main.c
+ * @author Mamani Flores Carlos (UTN FRT)
+ * @brief Aplicación de secuencia de LEDs bidireccional mediante MEF y drivers genéricos.
+ * @details Modulo de Capa 3 que gestiona la alternancia de encendido/apagado de una serie de LEDs
+ * y la inversión de sentido de recorrido mediante un pulsador, haciendo uso de la arquitectura en 3 capas
+ * (App, Drivers Genéricos y PAL).
+ * @version 1.0
+ * @date 2026
  */
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/

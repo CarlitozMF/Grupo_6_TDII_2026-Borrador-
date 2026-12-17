@@ -1,0 +1,32 @@
+C:/Users/Carlitoz MF/Documents/Microcontroladores/Tecnicas_Digitales2-2026/Proyecto_Final_Grupo_6_TDII_2026/Proyecto_Final_Grupo_6_TDII_2026/Drivers/APIs/Inc/time_service.h:75:20:Tick_Elapsed	16	static
+C:/Users/Carlitoz MF/Documents/Microcontroladores/Tecnicas_Digitales2-2026/Proyecto_Final_Grupo_6_TDII_2026/Proyecto_Final_Grupo_6_TDII_2026/Drivers/APIs/Inc/time_service.h:84:24:Time_Cycles	4	static
+../Drivers/APIs/Src/bringup.c:223:13:read_reset_cause	16	static
+../Drivers/APIs/Src/bringup.c:307:13:sd_write	32	static
+../Drivers/APIs/Src/bringup.c:316:13:sd_close	8	static
+../Drivers/APIs/Src/bringup.c:328:13:sd_relink_driver	8	static
+../Drivers/APIs/Src/bringup.c:339:13:sd_reset_spi	4	static
+../Drivers/APIs/Src/bringup.c:358:13:sd_open_once	72	static
+../Drivers/APIs/Src/bringup.c:413:13:sd_open	16	static
+../Drivers/APIs/Src/bringup.c:425:17:sd_retry_ms	4	static
+../Drivers/APIs/Src/bringup.c:443:13:build_record	240	static
+../Drivers/APIs/Src/bringup.c:470:13:fan_set_freq	32	static
+../Drivers/APIs/Src/bringup.c:495:6:Bringup_HwInit	64	static
+../Drivers/APIs/Src/bringup.c:601:6:Bringup_Service	40	static
+../Drivers/APIs/Src/bringup.c:756:6:Bringup_StepAcq	16	static
+../Drivers/APIs/Src/bringup.c:779:6:Bringup_StepControl	8	static
+../Drivers/APIs/Src/bringup.c:799:6:Bringup_StepLog	32	static
+../Drivers/APIs/Src/bringup.c:849:6:Bringup_StepComm	200	static
+../Drivers/APIs/Src/bringup.c:901:6:Bringup_FanSafe	8	static
+../Drivers/APIs/Src/bringup.c:911:6:Bringup_Flush	24	static
+../Drivers/APIs/Src/bringup.c:923:6:Bringup_Init	8	static
+../Drivers/APIs/Src/bringup.c:924:6:Bringup_Run	8	static
+../Drivers/APIs/Src/bringup.c:930:6:Bringup_FanIsAuto	4	static
+../Drivers/APIs/Src/bringup.c:936:6:Bringup_FanAuto	4	static
+../Drivers/APIs/Src/bringup.c:942:6:Bringup_FanManual	16	static
+../Drivers/APIs/Src/bringup.c:956:6:Bringup_SdIsOk	4	static
+../Drivers/APIs/Src/bringup.c:957:6:Bringup_SdIsHeld	4	static
+../Drivers/APIs/Src/bringup.c:958:6:Bringup_LogIsOn	4	static
+../Drivers/APIs/Src/bringup.c:959:10:Bringup_SdRecords	4	static
+../Drivers/APIs/Src/bringup.c:962:6:Bringup_LogSet	16	static
+../Drivers/APIs/Src/bringup.c:970:6:Bringup_SdEject	8	static
+../Drivers/APIs/Src/bringup.c:983:6:Bringup_SdMount	8	static

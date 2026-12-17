@@ -1,0 +1,13 @@
+../Drivers/APIs/Src/rtc_ds3231_STM32.c:46:16:bcd_to_dec	1
+../Drivers/APIs/Src/rtc_ds3231_STM32.c:51:16:dec_to_bcd	1
+../Drivers/APIs/Src/rtc_ds3231_STM32.c:56:22:ds3231_read	2
+../Drivers/APIs/Src/rtc_ds3231_STM32.c:65:22:ds3231_write	2
+../Drivers/APIs/Src/rtc_ds3231_STM32.c:74:13:time_is_valid	11
+../Drivers/APIs/Src/rtc_ds3231_STM32.c:91:22:clear_status_flags	2
+../Drivers/APIs/Src/rtc_ds3231_STM32.c:109:15:DS3231_Init	2
+../Drivers/APIs/Src/rtc_ds3231_STM32.c:118:15:DS3231_WriteTime	5
+../Drivers/APIs/Src/rtc_ds3231_STM32.c:144:15:DS3231_ReadTime	7
+../Drivers/APIs/Src/rtc_ds3231_STM32.c:181:15:DS3231_ReadTemperature	4
+../Drivers/APIs/Src/rtc_ds3231_STM32.c:208:15:DS3231_CheckClockHalted	4
+../Drivers/APIs/Src/rtc_ds3231_STM32.c:229:15:DS3231_SetAlarm1	22
+../Drivers/APIs/Src/rtc_ds3231_STM32.c:323:15:DS3231_ClearAlarm1Flag	2

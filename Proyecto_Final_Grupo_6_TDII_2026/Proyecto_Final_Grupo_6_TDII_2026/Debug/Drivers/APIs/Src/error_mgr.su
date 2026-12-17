@@ -1,0 +1,7 @@
+../Drivers/APIs/Src/error_mgr.c:98:13:Error_Name	16	static
+../Drivers/APIs/Src/error_mgr.c:114:6:Error_Report	40	static
+../Drivers/APIs/Src/error_mgr.c:137:6:Error_HadNew	16	static
+../Drivers/APIs/Src/error_mgr.c:149:10:Error_TakeCycle	24	static
+../Drivers/APIs/Src/error_mgr.c:159:10:Error_CriticalPending	4	static
+../Drivers/APIs/Src/error_mgr.c:162:10:Error_Count	16	static
+../Drivers/APIs/Src/error_mgr.c:166:6:Error_ClearFlags	8	static

@@ -1,0 +1,14 @@
+../Drivers/APIs/Src/ds18b20_STM32.c:43:13:DS18B20_DelayUs	2
+../Drivers/APIs/Src/ds18b20_STM32.c:53:25:DS18B20_CheckTimerBase	5
+../Drivers/APIs/Src/ds18b20_STM32.c:69:16:DS18B20_CRC8	4
+../Drivers/APIs/Src/ds18b20_STM32.c:89:25:DS18B20_Reset	3
+../Drivers/APIs/Src/ds18b20_STM32.c:120:13:DS18B20_WriteBit	3
+../Drivers/APIs/Src/ds18b20_STM32.c:137:16:DS18B20_ReadBit	2
+../Drivers/APIs/Src/ds18b20_STM32.c:160:13:DS18B20_WriteByte	2
+../Drivers/APIs/Src/ds18b20_STM32.c:169:16:DS18B20_ReadByte	3
+../Drivers/APIs/Src/ds18b20_STM32.c:185:18:DS18B20_Init	7
+../Drivers/APIs/Src/ds18b20_STM32.c:217:18:DS18B20_StartAllConversion	3
+../Drivers/APIs/Src/ds18b20_STM32.c:231:18:DS18B20_IsConversionDone	3
+../Drivers/APIs/Src/ds18b20_STM32.c:243:18:DS18B20_ReadTempByROM	8
+../Drivers/APIs/Src/ds18b20_STM32.c:288:18:DS18B20_ReadSingleTemp	7
+../Drivers/APIs/Src/ds18b20_STM32.c:311:18:DS18B20_ScanBus	20

@@ -1,0 +1,15 @@
+../Drivers/APIs/Src/time_service.c:74:13:periodic_start	16	static
+../Drivers/APIs/Src/time_service.c:87:13:periodic_update	16	static
+../Drivers/APIs/Src/time_service.c:104:13:periodic_take	16	static
+../Drivers/APIs/Src/time_service.c:114:6:Time_Init	8	static
+../Drivers/APIs/Src/time_service.c:129:6:Time_Poll	16	static
+../Drivers/APIs/Src/time_service.c:138:6:Time_Take200ms	8	static
+../Drivers/APIs/Src/time_service.c:139:6:Time_Take1s	8	static
+../Drivers/APIs/Src/time_service.c:140:10:Time_Overruns200ms	4	static
+../Drivers/APIs/Src/time_service.c:141:10:Time_Overruns1s	4	static
+../Drivers/APIs/Src/time_service.c:145:10:Time_CyclesToUs	24	static
+../Drivers/APIs/Src/time_service.c:154:6:Time_DelayUs	24	static
+../Drivers/APIs/Src/time_service.c:164:6:Time_SetNow	16	static
+../Drivers/APIs/Src/time_service.c:176:6:Time_IsValid	4	static
+../Drivers/APIs/Src/time_service.c:181:6:Time_Format	56	static
+../Drivers/APIs/Src/time_service.c:199:10:Time_GetFatTime	32	static

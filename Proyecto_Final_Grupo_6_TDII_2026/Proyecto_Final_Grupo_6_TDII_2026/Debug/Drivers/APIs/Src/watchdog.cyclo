@@ -1,0 +1,3 @@
+../Drivers/APIs/Src/watchdog.c:67:6:Wdg_Start	5
+../Drivers/APIs/Src/watchdog.c:94:6:Wdg_Refresh	2
+../Drivers/APIs/Src/watchdog.c:100:6:Wdg_IsActive	1

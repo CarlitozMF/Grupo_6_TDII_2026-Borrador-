@@ -1,0 +1,13 @@
+../Drivers/APIs/Src/SysConfig.c:92:6:SystemClock_Config	4
+../Drivers/APIs/Src/SysConfig.c:149:13:MX_GPIO_Init	1
+../Drivers/APIs/Src/SysConfig.c:302:13:MX_DMA_Init	1
+../Drivers/APIs/Src/SysConfig.c:318:13:MX_USART3_UART_Init	2
+../Drivers/APIs/Src/SysConfig.c:340:13:MX_I2C1_Init	4
+../Drivers/APIs/Src/SysConfig.c:378:13:MX_SPI3_Init	2
+../Drivers/APIs/Src/SysConfig.c:405:13:MX_SPI5_Init	2
+../Drivers/APIs/Src/SysConfig.c:433:13:MX_TIM2_Init	4
+../Drivers/APIs/Src/SysConfig.c:467:13:MX_TIM3_Init	4
+../Drivers/APIs/Src/SysConfig.c:503:13:MX_TIM4_Init	4
+../Drivers/APIs/Src/SysConfig.c:543:13:MX_ADC1_Init	3
+../Drivers/APIs/Src/SysConfig.c:582:13:MX_USART6_UART_Init	2
+../Drivers/APIs/Src/SysConfig.c:605:6:SysConfig_Init	1

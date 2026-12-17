@@ -1,0 +1,6 @@
+../Drivers/APIs/Src/bsp_callbacks.c:70:6:HAL_UART_RxCpltCallback	1
+../Drivers/APIs/Src/bsp_callbacks.c:82:6:HAL_UART_TxCpltCallback	1
+../Drivers/APIs/Src/bsp_callbacks.c:92:6:HAL_UART_ErrorCallback	1
+../Drivers/APIs/Src/bsp_callbacks.c:108:6:HAL_GPIO_EXTI_Callback	1
+../Drivers/APIs/Src/bsp_callbacks.c:125:6:HAL_ADC_ConvHalfCpltCallback	1
+../Drivers/APIs/Src/bsp_callbacks.c:130:6:HAL_ADC_ConvCpltCallback	1

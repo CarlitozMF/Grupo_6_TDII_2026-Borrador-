@@ -1,0 +1,6 @@
+../Drivers/APIs/Src/bh1750_STM32.c:14:17:BH1750_Init	5
+../Drivers/APIs/Src/bh1750_STM32.c:40:17:BH1750_Configure	2
+../Drivers/APIs/Src/bh1750_STM32.c:59:17:BH1750_SetMTreg	6
+../Drivers/APIs/Src/bh1750_STM32.c:92:6:BH1750_IsMeasurementReady	5
+../Drivers/APIs/Src/bh1750_STM32.c:117:17:BH1750_ReadLightLevel	7
+../Drivers/APIs/Src/bh1750_STM32.c:154:6:BH1750_AutoAdjust	7

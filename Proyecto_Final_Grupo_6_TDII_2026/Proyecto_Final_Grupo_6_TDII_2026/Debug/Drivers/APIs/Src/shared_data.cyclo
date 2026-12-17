@@ -1,0 +1,4 @@
+../Drivers/APIs/Src/shared_data.c:54:6:Data_Init	1
+../Drivers/APIs/Src/shared_data.c:66:21:Data_Get	1
+../Drivers/APIs/Src/shared_data.c:67:21:Data_Edit	1
+../Drivers/APIs/Src/shared_data.c:74:13:Data_SensorName	7

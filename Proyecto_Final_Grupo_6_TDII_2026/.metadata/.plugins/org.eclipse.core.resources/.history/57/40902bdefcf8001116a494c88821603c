@@ -1,0 +1,674 @@
+#include "bringup.h"
+#include "main.h"
+#include "fatfs.h"
+#include "time_service.h"
+#include "shared_data.h"
+#include "error_mgr.h"
+#include "task_acq.h"
+#include "rtc_ds3231_STM32.h"
+#include <uart_STM32.h>
+#include "cooler_mosfet_STM32.h"
+#include "task_ctrl.h"
+#include "task_hmi.h"
+#include "task_mef.h"
+#include "watchdog.h"
+#include "task_mic.h"
+#include "task_bt.h"
+#include "fmt_util.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* 1 = ajusta el DS3231 con la hora de compilacion (usar una sola vez y volver a 0) */
+#ifndef BRINGUP_SET_RTC
+#define BRINGUP_SET_RTC 0
+#endif
+
+#define LOG_FILE        "DATOS.CSV"
+/* Formato del registro (una fila por segundo). Los campos sin dato quedan vacios.
+ * ruido_db viene del microfono (vacio si no es valido); fuente es DS18B20, HTU21 o BMP180. */
+#define LOG_HEADER      "idx,fecha_hora,hora_valida,ticks_ms,t_ds18b20,t_htu21,t_bmp180,humedad,presion_hpa,lux,ruido_db,valid_mask,t_control,fuente,consigna,duty_fan\r\n"
+#define SD_SYNC_EVERY   5U
+#define SD_RETRY_MS     10000U   /* reintento lento, una vez agotados los rapidos */
+#define SD_RETRY_FAST_MS 5000U   /* primeros reintentos, justo despues de un reset */
+#define SD_RETRY_FAST_N  3U
+
+extern SPI_HandleTypeDef hspi3;     /* SPI de la MicroSD (CubeMX) */
+extern I2C_HandleTypeDef  hi2c1;
+extern UART_HandleTypeDef huart3;
+#if ACQ_USE_DS18B20
+extern TIM_HandleTypeDef  htim3;
+#endif
+
+/* 1 = prueba del ventilador por consola: teclas 0 a 9 (0 a 90 %), a (100 %), s (estado seguro) */
+#ifndef BRINGUP_FAN
+#define BRINGUP_FAN 0
+#endif
+#if BRINGUP_FAN
+#ifndef BRINGUP_FAN_TIM
+#define BRINGUP_FAN_TIM  htim4
+#endif
+#ifndef BRINGUP_FAN_CH
+#define BRINGUP_FAN_CH   TIM_CHANNEL_1
+#endif
+#ifndef BRINGUP_CTRL
+#define BRINGUP_CTRL     1         /* 1 = el ventilador arranca en modo automatico (control por temperatura) */
+#endif
+#ifndef BRINGUP_FAN_HZ
+#define BRINGUP_FAN_HZ   50U       /* frecuencia PWM al arrancar (0 = la que dejo CubeMX) */
+#endif
+extern TIM_HandleTypeDef BRINGUP_FAN_TIM;
+static Cooler_t         s_fan;
+static Cooler_Status_t  s_fan_st;
+/* Frecuencias que recorre la tecla f (la primera es la que deja CubeMX) */
+static const uint32_t   k_fan_freq[] = { 25000U, 10000U, 5000U, 1000U, 500U, 200U, 100U, 50U, 20U, 10U };
+static uint8_t          s_fan_fi;
+static bool             s_fan_fentry;      /* capturando una frecuencia: f, digitos y Enter */
+static uint32_t         s_fan_fval;
+static uint8_t          s_fan_fdigits;
+static uint32_t         s_fan_ftick;       /* instante del ultimo digito (o de la tecla h) */
+#if MIC_ENABLE
+extern ADC_HandleTypeDef hadc1;
+extern TIM_HandleTypeDef htim2;
+static bool             s_mic_entry;       /* captura de dB de referencia (tecla k) */
+static uint32_t         s_mic_val;
+static uint8_t          s_mic_dig;
+static uint32_t         s_mic_tick;
+#endif
+#if BT_ENABLE
+extern UART_HandleTypeDef huart6;
+#endif
+static bool             s_fan_auto;        /* true: Task_Control manda; false: teclas */
+#endif
+
+static bool     s_sd_ok;
+static bool     s_boot_logged;
+static FIL      s_file;
+static uint32_t s_rec;
+static uint32_t s_sd_last_try;
+static uint8_t  s_sd_fails;      /* intentos de montaje fallidos seguidos */
+static bool     s_sd_hold;       /* expulsada por el usuario: no se reintenta el montaje */
+static bool     s_log_on = true; /* false = tarjeta montada pero sin escribir registros */
+static uint32_t s_acq_max_us;
+static char     s_reset_cause[16] = "desconocida";
+
+/* ------------------------------------------------------------------------- */
+static void read_reset_cause(void)
+{
+    uint32_t csr = RCC->CSR;
+    const char *c = "desconocida";
+
+    if      (csr & RCC_CSR_IWDGRSTF)  c = "IWDG";
+    else if (csr & RCC_CSR_WWDGRSTF)  c = "WWDG";
+    else if (csr & RCC_CSR_SFTRSTF)   c = "software";
+    else if (csr & RCC_CSR_LPWRRSTF)  c = "low-power";
+    else if (csr & RCC_CSR_PORRSTF)   c = "power-on";
+    else if (csr & RCC_CSR_BORRSTF)   c = "brown-out";
+    else if (csr & RCC_CSR_PINRSTF)   c = "pin";
+
+    strncpy(s_reset_cause, c, sizeof(s_reset_cause) - 1);
+    __HAL_RCC_CLEAR_RESET_FLAGS();
+}
+
+/* ------------------------------------------------------------------------- */
+#if BRINGUP_SET_RTC
+static uint8_t day_of_week(uint16_t y, uint8_t m, uint8_t d)   /* 1 = domingo */
+{
+    static const uint8_t t[] = {0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4};
+    if (m < 3) y -= 1;
+    return (uint8_t)((y + y / 4 - y / 100 + y / 400 + t[m - 1] + d) % 7) + 1;
+}
+
+static bool build_time(DS3231_Time *t)
+{
+    static const char months[] = "JanFebMarAprMayJunJulAugSepOctNovDec";
+    const char *d  = __DATE__;      /* "Nov 18 2026" */
+    const char *tm = __TIME__;      /* "02:16:07"    */
+    char m[4] = { d[0], d[1], d[2], 0 };
+    const char *p = strstr(months, m);
+    if (p == NULL) return false;
+
+    t->month        = (uint8_t)((p - months) / 3 + 1);
+    t->day_of_month = (uint8_t)atoi(d + 4);
+    t->year         = (uint8_t)(atoi(d + 7) - 2000);
+    t->hours        = (uint8_t)atoi(tm);
+    t->minutes      = (uint8_t)atoi(tm + 3);
+    t->seconds      = (uint8_t)atoi(tm + 6);
+    t->day_of_week  = day_of_week((uint16_t)(2000 + t->year), t->month, t->day_of_month);
+    return true;
+}
+#endif
+
+/* ------------------------------------------------------------------------- */
+/* fv() es el formateo sin %f compartido con la HMI */
+#define fv Fmt_Fixed
+
+/* ------------------------------------------------------------------------- */
+static bool sd_write(const char *s)
+{
+    UINT bw = 0;
+    size_t n = strlen(s);
+    FRESULT r = f_write(&s_file, s, (UINT)n, &bw);
+    return (r == FR_OK) && (bw == n);
+}
+
+static void sd_close(void)
+{
+    f_close(&s_file);
+    f_mount(NULL, USERPath, 0);
+    s_sd_ok = false;
+    HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, GPIO_PIN_RESET);
+}
+
+/* La capa generica de FatFS (ff_gen_drv.c) llama a USER_initialize() solo si el disco figura como
+ * "no inicializado" y, tras un init exitoso, ya no vuelve a llamarla. Para forzar una inicializacion
+ * nueva de la tarjeta (por ejemplo al sacarla y volver a ponerla) hay que desvincular y volver a
+ * vincular el driver. */
+static void sd_relink_driver(void)
+{
+    (void)FATFS_UnLinkDriver(USERPath);
+    (void)FATFS_LinkDriver(&USER_Driver, USERPath);
+}
+
+/* Si una transferencia se corto a mitad (tarjeta sacada en plena escritura), el SPI puede quedar con
+ * banderas de error o en estado BUSY y devolver basura para siempre. Se reinicializa el periferico. */
+#ifndef SD_RESET_SPI
+#define SD_RESET_SPI 0   /* 0 = desactivado: con el reinicio del SPI la tarjeta dejo de montar (probado en placa) */
+#endif
+static void sd_reset_spi(void)
+{
+#if SD_RESET_SPI
+    HAL_GPIO_WritePin(SD_CS_GPIO_Port, SD_CS_Pin, GPIO_PIN_SET);    /* tarjeta deseleccionada */
+    (void)HAL_SPI_DeInit(&hspi3);
+    (void)HAL_SPI_Init(&hspi3);
+#endif
+}
+
+static bool sd_open_once(void)
+{
+    FRESULT r;
+    s_sd_last_try = HAL_GetTick();
+
+    (void)f_mount(NULL, USERPath, 0);   /* descarta cualquier montaje anterior */
+    sd_reset_spi();                     /* SPI limpio: descarta estados de error de una transferencia cortada */
+    sd_relink_driver();                 /* fuerza una inicializacion nueva de la tarjeta */
+
+    r = f_mount(&USERFatFS, USERPath, 1);
+    if (r != FR_OK) {
+        printf("[SD] f_mount fallo (%d) spi_estado=%d spi_err=0x%lX\r\n", (int)r,
+               (int)HAL_SPI_GetState(&hspi3), (unsigned long)HAL_SPI_GetError(&hspi3));
+        return false;
+    }
+
+    r = f_open(&s_file, LOG_FILE, FA_OPEN_ALWAYS | FA_WRITE);
+    if (r != FR_OK) {
+        printf("[SD] f_open fallo (%d)\r\n", (int)r);
+        f_mount(NULL, USERPath, 0);
+        return false;
+    }
+
+    bool ok = (f_lseek(&s_file, f_size(&s_file)) == FR_OK);
+
+    if (ok && f_size(&s_file) == 0) {
+        ok = sd_write(LOG_HEADER);
+    }
+    if (ok && !s_boot_logged) {
+        char line[48];
+        snprintf(line, sizeof line, "# BOOT reset=%s\r\n", s_reset_cause);
+        ok = sd_write(line);
+        if (ok) s_boot_logged = true;
+    }
+    if (ok) ok = (f_sync(&s_file) == FR_OK);
+
+    if (!ok) {
+        printf("[SD] error preparando el archivo\r\n");
+        f_close(&s_file);
+        f_mount(NULL, USERPath, 0);
+        return false;
+    }
+
+    HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, GPIO_PIN_SET);
+    printf("[SD] montada, registrando en %s\r\n", LOG_FILE);
+    return true;
+}
+
+/* Tras un reset la tarjeta puede seguir ocupada con una operacion interna interrumpida:
+ * se reintenta rapido unas veces (diseno: 3 fallos) y despues cada SD_RETRY_MS. */
+static bool sd_open(void)
+{
+    bool ok = sd_open_once();
+    if (ok) {
+        s_sd_fails = 0U;
+    } else if (s_sd_fails < 255U) {
+        s_sd_fails++;
+    }
+    return ok;
+}
+
+static uint32_t sd_retry_ms(void)
+{
+    /* s_sd_fails cuenta tambien el intento que fallo primero: N reintentos rapidos = fallos 1..N */
+    return (s_sd_fails <= SD_RETRY_FAST_N) ? SD_RETRY_FAST_MS : SD_RETRY_MS;
+}
+
+/* ------------------------------------------------------------------------- */
+static void build_record(char *out, size_t len, const char *ts, const SharedData_t *d)
+{
+    char a[12], b[12], c[12], h[12], p[12], l[12], tc[12], sp[12], du[12], nz[12];
+    bool ctrl_ok = (d->control_source != CTRL_SRC_NONE);
+
+    fv(a,  sizeof a,  d->temp_ds18b20, (d->valid_mask & SENS_DS18B20) != 0U, 1, "");
+    fv(b,  sizeof b,  d->temp_htu21,   (d->valid_mask & SENS_HTU21)   != 0U, 1, "");
+    fv(c,  sizeof c,  d->temp_bmp180,  (d->valid_mask & SENS_BMP180)  != 0U, 1, "");
+    fv(h,  sizeof h,  d->humidity,     (d->valid_mask & SENS_HTU21)   != 0U, 1, "");
+    fv(p,  sizeof p,  d->pressure,     (d->valid_mask & SENS_BMP180)  != 0U, 1, "");
+    fv(l,  sizeof l,  d->lux,          (d->valid_mask & SENS_BH1750)  != 0U, 0, "");
+    fv(tc, sizeof tc, d->control_temp, ctrl_ok, 1, "");
+    fv(sp, sizeof sp, d->setpoint,     true, 1, "");
+    fv(du, sizeof du, d->fan_duty,     true, 0, "");
+    fv(nz, sizeof nz, d->noise_db,     (d->valid_mask & SENS_MIC)     != 0U, 1, "");
+
+    /* ruido_db: vacio si el microfono no esta valido */
+    snprintf(out, len, "%lu,%s,%u,%lu,%s,%s,%s,%s,%s,%s,%s,0x%02lX,%s,%s,%s,%s\r\n",
+             (unsigned long)s_rec, ts, (unsigned)d->time_valid, (unsigned long)HAL_GetTick(),
+             a, b, c, h, p, l, nz, (unsigned long)d->valid_mask,
+             tc, ctrl_ok ? Ctrl_SourceName(d->control_source) : "", sp, du);
+}
+
+/* ------------------------------------------------------------------------- */
+#if BRINGUP_FAN
+static void fan_set_freq(uint32_t hz)
+{
+    Cooler_Status_t fs = Cooler_SetFrequency(&s_fan, hz);
+    printf("\r\n[FAN] frecuencia = %lu Hz (%s)\r\n",
+           (unsigned long)Cooler_GetFrequency(&s_fan), Cooler_StatusToString(fs));
+}
+#endif
+
+void Bringup_HwInit(void)
+{
+    /* La consola va primero: todo printf posterior se encola en el driver (no bloquea) */
+    UART_Driver_Init(&huart3);
+    UART_Driver_StartReceive_IT();
+
+#if BRINGUP_FAN
+    /* Ventilador primero: arranca en 100 % (estado seguro) antes de cualquier otra inicializacion */
+    s_fan_st = Cooler_Init(&s_fan, &BRINGUP_FAN_TIM, BRINGUP_FAN_CH, true);
+    Cooler_SetKickStart(&s_fan, 1500U);   /* de apagado a encendido: 100 % durante 1,5 s */
+    Ctrl_Init(&s_fan);
+    s_fan_auto = (BRINGUP_CTRL != 0);
+    if ((s_fan_st == COOLER_OK) && (BRINGUP_FAN_HZ != 0U)) {
+        (void)Cooler_SetFrequency(&s_fan, BRINGUP_FAN_HZ);
+        for (uint8_t i = 0U; i < (sizeof(k_fan_freq) / sizeof(k_fan_freq[0])); i++) {
+            if (k_fan_freq[i] == BRINGUP_FAN_HZ) s_fan_fi = i;
+        }
+    }
+#endif
+
+    setvbuf(stdout, NULL, _IONBF, 0);
+    Time_Init();
+    Data_Init();
+
+    printf("\r\n=== Datalogger STM32: bring-up RTC + SD + sensores ===\r\n");
+    read_reset_cause();
+    strncpy(Data_Edit()->reset_cause, s_reset_cause, sizeof(Data_Edit()->reset_cause) - 1U);
+    printf("[SYS] causa de reset: %s, SYSCLK = %lu MHz\r\n",
+           s_reset_cause, (unsigned long)(SystemCoreClock / 1000000U));
+#if BRINGUP_FAN
+    printf("[FAN] init: %s, duty 100 %%, %lu Hz\r\n", Cooler_StatusToString(s_fan_st),
+           (unsigned long)Cooler_GetFrequency(&s_fan));
+    if (s_fan_st != COOLER_OK) Error_Report(E_PWM_FAULT, SEV_CRITICAL, 0U);
+#endif
+
+    /* --- Sensores y RTC --- */
+    AcqConfig_t cfg = { .hi2c = &hi2c1 };
+#if ACQ_USE_DS18B20
+    cfg.htim_1wire = &htim3;
+    cfg.ow_port    = DS18B20_DQ_GPIO_Port;
+    cfg.ow_pin     = DS18B20_DQ_Pin;
+#endif
+    Acq_Init(&cfg);
+
+#if BRINGUP_SET_RTC
+    DS3231_Time bt;
+    if (build_time(&bt) && Acq_RtcSet(&bt)) {
+        printf("[RTC] hora ajustada a la de compilacion\r\n");
+    } else {
+        printf("[RTC] no se pudo ajustar la hora\r\n");
+    }
+#endif
+
+    char ts[24];
+    Time_Format(ts, sizeof ts);
+    printf("[RTC] hora: %s\r\n", ts);
+
+    /* --- SD --- */
+    s_sd_ok = sd_open();
+    if (!s_sd_ok) {
+        printf("[SD] modo sin registro: %u reintentos a los %u s y luego cada %u s\r\n",
+               (unsigned)SD_RETRY_FAST_N, (unsigned)(SD_RETRY_FAST_MS / 1000U),
+               (unsigned)(SD_RETRY_MS / 1000U));
+    }
+
+#if MIC_ENABLE
+    (void)Mic_Init(&hadc1, &htim2);
+#endif
+#if BT_ENABLE
+    (void)Bt_Init(&huart6);
+#endif
+    HMI_Init();   /* pantalla y encoder (bloquea ~3 s por la prueba de colores) */
+}
+
+/* ------------------------------------------------------------------------- */
+void Bringup_Service(void)
+{
+    UART_Driver_Process();   /* cada vuelta: re-arma RX y destraba TX si hace falta */
+    Acq_Poll();              /* cada vuelta: avanza las maquinas de estado de los sensores */
+    HMI_Poll();              /* cada vuelta: encoder y pantalla */
+#if MIC_ENABLE
+    Mic_Poll();              /* cada vuelta: ventanas de audio listas */
+#endif
+#if BT_ENABLE
+    Bt_Poll();               /* cada vuelta: comandos recibidos por Bluetooth */
+#endif
+#if BRINGUP_FAN
+    Cooler_Process(&s_fan);
+
+    /* Captura de frecuencia sin Enter: se aplica 2 s despues del ultimo digito y se cancela a los 5 s sin digitos */
+    if (s_fan_fentry) {
+        if (Tick_Elapsed(s_fan_ftick, (s_fan_fdigits > 0U) ? 2000U : 5000U)) {
+            s_fan_fentry = false;
+            if (s_fan_fdigits > 0U) fan_set_freq(s_fan_fval);
+            else                    printf("\r\n[FAN] captura de frecuencia cancelada\r\n");
+        }
+    }
+
+#if MIC_ENABLE
+    if (s_mic_entry && Tick_Elapsed(s_mic_tick, (s_mic_dig > 0U) ? 2000U : 8000U)) {
+        s_mic_entry = false;
+        if (s_mic_dig > 0U) {
+            printf("\r\n[MIC] %s: offset = %d dB\r\n",
+                   Mic_Calibrate((float)s_mic_val) ? "calibrado" : "sin medida aun", (int)Mic_GetOffset());
+        } else {
+            printf("\r\n[MIC] calibracion cancelada\r\n");
+        }
+    }
+#endif
+
+    uint8_t key;
+    while (UART_Driver_ReadChar(&key) != 0U) {
+#if MIC_ENABLE
+        if (s_mic_entry) {                           /* dB de referencia: digitos y Enter (o espera 2 s) */
+            if ((key >= '0') && (key <= '9')) {
+                if (s_mic_dig < 3U) {
+                    s_mic_val = (s_mic_val * 10U) + (uint32_t)(key - '0');
+                    s_mic_dig++;
+                    s_mic_tick = HAL_GetTick();
+                    printf("%c", (char)key);
+                }
+            } else {
+                s_mic_entry = false;
+                if (((key == '\r') || (key == '\n')) && (s_mic_dig > 0U)) {
+                    printf("\r\n[MIC] %s: offset = %d dB\r\n",
+                           Mic_Calibrate((float)s_mic_val) ? "calibrado" : "sin medida aun", (int)Mic_GetOffset());
+                } else {
+                    printf("\r\n[MIC] calibracion cancelada\r\n");
+                }
+            }
+            continue;
+        }
+        if ((key == 'm') || (key == 'M')) { Mic_PrintStatus(); continue; }
+        if ((key == 'k') || (key == 'K')) {
+            s_mic_entry = true;
+            s_mic_val   = 0U;
+            s_mic_dig   = 0U;
+            s_mic_tick  = HAL_GetTick();
+            printf("[MIC] con el sonido de referencia constante, dB que marca el sonometro (Enter, o espera 2 s): ");
+            continue;
+        }
+#endif
+        if (s_fan_fentry) {                          /* captura de frecuencia: digitos y, opcional, Enter */
+            if ((key >= '0') && (key <= '9')) {
+                if (s_fan_fdigits < 6U) {
+                    s_fan_fval = (s_fan_fval * 10U) + (uint32_t)(key - '0');
+                    s_fan_fdigits++;
+                    s_fan_ftick = HAL_GetTick();
+                    printf("%c", (char)key);
+                }
+            } else {                                 /* Enter aplica; cualquier otra tecla cancela */
+                s_fan_fentry = false;
+                if (((key == '\r') || (key == '\n')) && (s_fan_fdigits > 0U)) fan_set_freq(s_fan_fval);
+                else printf("\r\n[FAN] captura de frecuencia cancelada\r\n");
+            }
+            continue;
+        }
+
+#if BT_ENABLE
+        if ((key == 'b') || (key == 'B')) { Bt_PrintStatus(); continue; }
+#endif
+        bool known = true;
+        if ((key >= '0') && (key <= '9'))       (void)Cooler_SetDuty(&s_fan, (float)(key - '0') * 10.0f);
+        else if ((key == 'a') || (key == 'A'))  (void)Cooler_SetDuty(&s_fan, 100.0f);
+        else if ((key == 's') || (key == 'S'))  (void)Cooler_SafeState(&s_fan);
+        else if ((key == 'f') || (key == 'F')) {     /* siguiente frecuencia de la lista, al instante */
+            s_fan_fi = (uint8_t)((s_fan_fi + 1U) % (sizeof(k_fan_freq) / sizeof(k_fan_freq[0])));
+            fan_set_freq(k_fan_freq[s_fan_fi]);
+            known = false;                      /* ya informo */
+        }
+        else if ((key == 'c') || (key == 'C')) {     /* volver al control automatico */
+            s_fan_auto = true;
+            printf("[FAN] modo automatico (consigna %d C)\r\n", (int)(Data_Get()->setpoint + 0.5f));
+            known = false;
+        }
+        else if ((key == '+') || (key == '=') || (key == '-')) {   /* consigna +1 / -1 C */
+            float sp = Data_Get()->setpoint + (((key == '+') || (key == '=')) ? 1.0f : -1.0f);
+            (void)Ctrl_SetSetpoint(sp);
+            printf("[CTRL] consigna = %d C\r\n", (int)(Data_Get()->setpoint + 0.5f));
+            known = false;
+        }
+        else if ((key == 'h') || (key == 'H')) {     /* frecuencia exacta en Hz */
+            s_fan_fentry  = true;
+            s_fan_fval    = 0U;
+            s_fan_fdigits = 0U;
+            s_fan_ftick   = HAL_GetTick();
+            printf("[FAN] frecuencia en Hz (Enter, o espera 2 s): ");
+            known = false;
+        }
+        else                                    known = false;
+        if (known) {                            /* tecla de duty: pasa a manual */
+            s_fan_auto = false;
+            printf("[FAN] duty = %d %%%s (manual, c = automatico)\r\n", (int)(Cooler_GetDuty(&s_fan) + 0.5f),
+                   Cooler_IsKicking(&s_fan) ? " (arranque asistido: 100 % primero)" : "");
+        }
+    }
+#endif
+    Time_Poll();
+}
+
+/* ------------------------------------------------------------------------- */
+/* Etapas por segundo de la MEF (task_mef.c): una por llamada                 */
+/* ------------------------------------------------------------------------- */
+static char     s_line[200];     /* el mismo registro va a la SD y al Bluetooth */
+static char     s_ts[24];
+static uint32_t s_acq_us;
+static uint32_t s_sd_us;
+
+void Bringup_StepAcq(void)
+{
+    HAL_GPIO_TogglePin(LD1_GPIO_Port, LD1_Pin);   /* latido */
+#if BRINGUP_FAN
+    if (Cooler_SelfCheck(&s_fan) != COOLER_OK) {
+        Error_Report(E_PWM_FAULT, SEV_CRITICAL, 0U);
+        (void)Cooler_SafeState(&s_fan);
+    }
+#endif
+
+    uint32_t t0;
+    /* --- ADQUISICION --- */
+    t0 = Time_Cycles();
+    Task_Acquire();
+    s_acq_us = Time_CyclesToUs(Time_Cycles() - t0);
+    if (s_acq_us > s_acq_max_us) s_acq_max_us = s_acq_us;
+}
+
+void Bringup_StepControl(void)
+{
+#if BRINGUP_FAN
+    if (s_fan_auto) Task_Control();
+#endif
+}
+
+void Bringup_StepLog(void)
+{
+    uint32_t t0;
+    const SharedData_t *d = Data_Get();
+    Time_Format(s_ts, sizeof s_ts);
+
+    build_record(s_line, sizeof s_line, s_ts, d);       /* el mismo registro va a la SD y al Bluetooth */
+
+
+    Wdg_Refresh();
+    /* --- REGISTRO --- */
+    t0 = Time_Cycles();
+    if (s_sd_ok && s_log_on) {
+        bool ok = sd_write(s_line);
+        if (ok) {
+            s_rec++;
+            if ((s_rec % SD_SYNC_EVERY) == 0U) ok = (f_sync(&s_file) == FR_OK);
+        }
+        if (!ok) {
+            Error_Report(E_SD_WRITE, SEV_RETRY, 0U);
+            printf("[SD] error de escritura, paso a modo sin registro\r\n");
+            sd_close();
+            s_sd_fails    = 1U;                 /* falla en marcha: vuelven los reintentos rapidos */
+            s_sd_last_try = HAL_GetTick();
+        }
+    } else if (!s_sd_ok && !s_sd_hold && Tick_Elapsed(s_sd_last_try, sd_retry_ms())) {
+        printf("[SD] reintentando montaje...\r\n");
+        s_sd_ok = sd_open();
+        if (s_sd_ok) {                              /* recuperada: el error de escritura ya no esta vigente */
+            SharedData_t *sd = Data_Edit();
+            sd->error_flags &= ~(1UL << (unsigned)E_SD_WRITE);
+            if (sd->last_error == (uint8_t)E_SD_WRITE) sd->last_error = (uint8_t)E_NONE;
+        }
+    }
+    s_sd_us = Time_CyclesToUs(Time_Cycles() - t0);
+    if (s_sd_ok) Data_Edit()->degraded_mask &= ~DEG_SD;   /* la HMI muestra el estado de la SD */
+    else         Data_Edit()->degraded_mask |= DEG_SD;
+
+    Wdg_Refresh();
+}
+
+void Bringup_StepComm(void)
+{
+    const SharedData_t *d = Data_Get();
+
+    /* --- Consola --- */
+    char a[12], b[12], c[12], h[12], p[12], l[12], nz[12];
+    fv(nz, sizeof nz, d->noise_db, (d->valid_mask & SENS_MIC) != 0U, 0, "--");
+    fv(a, sizeof a, d->temp_ds18b20, (d->valid_mask & SENS_DS18B20) != 0U, 1, "--");
+    fv(b, sizeof b, d->temp_htu21,   (d->valid_mask & SENS_HTU21)   != 0U, 1, "--");
+    fv(c, sizeof c, d->temp_bmp180,  (d->valid_mask & SENS_BMP180)  != 0U, 1, "--");
+    fv(h, sizeof h, d->humidity,     (d->valid_mask & SENS_HTU21)   != 0U, 1, "--");
+    fv(p, sizeof p, d->pressure,     (d->valid_mask & SENS_BMP180)  != 0U, 1, "--");
+    fv(l, sizeof l, d->lux,          (d->valid_mask & SENS_BH1750)  != 0U, 0, "--");
+
+    printf("%s | T ds=%s htu=%s bmp=%s | H=%s | P=%s | L=%s | N=%s dB | V=0x%02lX | SD:%s #%lu | adq=%lu/%lu us sd=%lu us | perd=%lu TXp=%lu\r\n",
+           s_ts, a, b, c, h, p, l, nz, (unsigned long)d->valid_mask,
+           s_sd_ok ? "OK" : "--", (unsigned long)s_rec,
+           (unsigned long)s_acq_us, (unsigned long)s_acq_max_us, (unsigned long)s_sd_us,
+           (unsigned long)Time_Overruns1s(), (unsigned long)UART_Driver_GetTxOverflowCount());
+
+#if BRINGUP_FAN
+    char tc[12];
+    fv(tc, sizeof tc, d->control_temp, d->control_source != CTRL_SRC_NONE, 1, "--");
+    printf("    [CTRL] %s | T=%s (%s) | consigna=%d C | ventilador=%d %%%s\r\n",
+           s_fan_auto ? "auto" : "manual", tc, Ctrl_SourceName(d->control_source),
+           (int)(d->setpoint + 0.5f), (int)(Cooler_GetDuty(&s_fan) + 0.5f),
+           Cooler_IsKicking(&s_fan) ? " (arranque)" : "");
+#endif
+
+#if BT_ENABLE
+    /* Al final del ciclo: la transmision del driver es bloqueante */
+    if (Bt_TakeNewConnection()) Bt_Send(LOG_HEADER);
+    Bt_Send(s_line);
+#endif
+}
+
+/* Estado seguro del ventilador (100 %) para la MEF */
+void Bringup_FanSafe(void)
+{
+#if BRINGUP_FAN
+    (void)Cooler_SafeState(&s_fan);
+#endif
+}
+
+/* Deja salir la consola (cola del UART) antes de un RESET; refresca el IWDG */
+void Bringup_Flush(uint32_t ms)
+{
+    uint32_t t0 = HAL_GetTick();
+    while ((HAL_GetTick() - t0) < ms) {
+        UART_Driver_Process();
+        Wdg_Refresh();
+        HAL_Delay(1U);
+    }
+}
+
+/* Interfaz historica: main.c sigue llamando a Bringup_Init() y Bringup_Run() */
+void Bringup_Init(void) { MEF_Init(); }
+void Bringup_Run(void)  { MEF_Update(); }
+
+/* ------------------------------------------------------------------------- */
+bool Bringup_FanIsAuto(void)
+{
+    return s_fan_auto;
+}
+
+void Bringup_FanAuto(void)
+{
+    s_fan_auto = true;
+}
+
+bool Bringup_FanManual(float duty_percent)
+{
+#if BRINGUP_FAN
+    if (s_fan_st != COOLER_OK) return false;
+    s_fan_auto = false;
+    return (Cooler_SetDuty(&s_fan, duty_percent) == COOLER_OK);
+#else
+    (void)duty_percent;
+    return false;
+#endif
+}
+
+/* ---- Control de la SD desde el menu ---- */
+bool Bringup_SdIsOk(void)      { return s_sd_ok; }
+bool Bringup_SdIsHeld(void)    { return s_sd_hold; }
+bool Bringup_LogIsOn(void)     { return s_log_on; }
+uint32_t Bringup_SdRecords(void) { return s_rec; }
+
+void Bringup_LogSet(bool on)
+{
+    s_log_on = on;
+    printf("[SD] registro %s\r\n", on ? "activado" : "en pausa");
+}
+
+/* Cierra el archivo y desmonta: despues se puede sacar la tarjeta sin perder datos */
+void Bringup_SdEject(void)
+{
+    s_sd_hold = true;
+    if (s_sd_ok) {
+        (void)f_sync(&s_file);
+        sd_close();
+    }
+    printf("[SD] expulsada: ya se puede retirar la tarjeta\r\n");
+}
+
+/* Vuelve a montar de inmediato (en el proximo ciclo de registro) */
+void Bringup_SdMount(void)
+{
+    s_sd_hold     = false;
+    s_sd_fails    = SD_RETRY_FAST_N + 1U;           /* periodo de reintento normal */
+    s_sd_last_try = HAL_GetTick() - SD_RETRY_MS;    /* ya vencido: intenta ahora */
+    printf("[SD] montando...\r\n");
+}

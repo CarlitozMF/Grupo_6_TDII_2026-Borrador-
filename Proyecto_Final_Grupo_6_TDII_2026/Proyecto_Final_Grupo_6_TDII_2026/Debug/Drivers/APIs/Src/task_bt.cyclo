@@ -1,0 +1,18 @@
+C:/Users/Carlitoz MF/Documents/Microcontroladores/Tecnicas_Digitales2-2026/Proyecto_Final_Grupo_6_TDII_2026/Proyecto_Final_Grupo_6_TDII_2026/Drivers/APIs/Inc/time_service.h:75:20:Tick_Elapsed	1
+../Drivers/APIs/Src/task_bt.c:104:13:link_up	1
+../Drivers/APIs/Src/task_bt.c:117:13:tx	4
+../Drivers/APIs/Src/task_bt.c:133:6:Bt_Send	4
+../Drivers/APIs/Src/task_bt.c:142:13:reply	4
+../Drivers/APIs/Src/task_bt.c:157:13:starts	4
+../Drivers/APIs/Src/task_bt.c:171:16:day_of_week	3
+../Drivers/APIs/Src/task_bt.c:182:13:valid_date	17
+../Drivers/APIs/Src/task_bt.c:195:13:cmd_get	3
+../Drivers/APIs/Src/task_bt.c:224:13:exec	17
+../Drivers/APIs/Src/task_bt.c:284:13:feed	6
+../Drivers/APIs/Src/task_bt.c:305:6:Bt_Init	3
+../Drivers/APIs/Src/task_bt.c:336:6:Bt_Poll	7
+../Drivers/APIs/Src/task_bt.c:361:6:Bt_TakeNewConnection	1
+../Drivers/APIs/Src/task_bt.c:369:6:Bt_IsLinked	3
+../Drivers/APIs/Src/task_bt.c:374:6:Bt_PrintStatus	3
+../Drivers/APIs/Src/task_bt.c:386:6:Bt_RxCallback	3
+../Drivers/APIs/Src/task_bt.c:391:6:Bt_ErrorCallback	3

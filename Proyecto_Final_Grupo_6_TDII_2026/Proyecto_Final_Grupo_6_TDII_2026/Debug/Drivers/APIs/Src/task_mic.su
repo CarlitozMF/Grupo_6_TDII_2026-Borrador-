@@ -1,0 +1,11 @@
+C:/Users/Carlitoz MF/Documents/Microcontroladores/Tecnicas_Digitales2-2026/Proyecto_Final_Grupo_6_TDII_2026/Proyecto_Final_Grupo_6_TDII_2026/Drivers/APIs/Inc/time_service.h:75:20:Tick_Elapsed	16	static
+../Drivers/APIs/Src/task_mic.c:116:14:to_db	24	static
+../Drivers/APIs/Src/task_mic.c:126:13:set_valid	24	static
+../Drivers/APIs/Src/task_mic.c:143:13:process	144	static
+../Drivers/APIs/Src/task_mic.c:200:6:Mic_Init	16	static
+../Drivers/APIs/Src/task_mic.c:254:6:Mic_Poll	8	static
+../Drivers/APIs/Src/task_mic.c:275:6:Mic_DmaHalfCplt	16	static
+../Drivers/APIs/Src/task_mic.c:280:6:Mic_DmaCplt	16	static
+../Drivers/APIs/Src/task_mic.c:288:6:Mic_Calibrate	24	static
+../Drivers/APIs/Src/task_mic.c:299:7:Mic_GetOffset	4	static
+../Drivers/APIs/Src/task_mic.c:304:6:Mic_PrintStatus	120	static

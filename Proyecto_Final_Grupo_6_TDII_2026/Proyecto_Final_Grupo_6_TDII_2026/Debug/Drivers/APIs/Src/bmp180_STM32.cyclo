@@ -1,0 +1,15 @@
+../Drivers/APIs/Src/bmp180_STM32.c:67:13:elapsed	1
+../Drivers/APIs/Src/bmp180_STM32.c:72:13:recover_bus	4
+../Drivers/APIs/Src/bmp180_STM32.c:83:24:BMP180_Write8	2
+../Drivers/APIs/Src/bmp180_STM32.c:92:24:BMP180_Read8	3
+../Drivers/APIs/Src/bmp180_STM32.c:103:24:BMP180_Read16	3
+../Drivers/APIs/Src/bmp180_STM32.c:116:24:BMP180_ReadS16	2
+../Drivers/APIs/Src/bmp180_STM32.c:126:24:BMP180_ReadCoefficients	12
+../Drivers/APIs/Src/bmp180_STM32.c:142:16:BMP180_ComputeB5	1
+../Drivers/APIs/Src/bmp180_STM32.c:149:13:BMP180_CalculateResults	2
+../Drivers/APIs/Src/bmp180_STM32.c:190:17:BMP180_Init	6
+../Drivers/APIs/Src/bmp180_STM32.c:220:17:BMP180_StartMeasurement	4
+../Drivers/APIs/Src/bmp180_STM32.c:237:17:BMP180_Process	16
+../Drivers/APIs/Src/bmp180_STM32.c:320:6:BMP180_IsIdle	1
+../Drivers/APIs/Src/bmp180_STM32.c:326:6:BMP180_GetData	4
+../Drivers/APIs/Src/bmp180_STM32.c:336:7:BMP180_PressureToAltitude	1

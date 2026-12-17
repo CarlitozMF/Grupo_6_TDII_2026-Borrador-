@@ -1,0 +1,24 @@
+C:/Users/Carlitoz MF/Documents/Microcontroladores/Tecnicas_Digitales2-2026/Proyecto_Final_Grupo_6_TDII_2026/Proyecto_Final_Grupo_6_TDII_2026/Drivers/APIs/Inc/time_service.h:75:20:Tick_Elapsed	1
+../Drivers/APIs/Src/task_acq.c:151:13:in_range	3
+../Drivers/APIs/Src/task_acq.c:162:13:retry_due	4
+../Drivers/APIs/Src/task_acq.c:171:13:force_retry	1
+../Drivers/APIs/Src/task_acq.c:185:13:sens_result	5
+../Drivers/APIs/Src/task_acq.c:214:13:rtc_cache_now	2
+../Drivers/APIs/Src/task_acq.c:224:13:rtc_init	3
+../Drivers/APIs/Src/task_acq.c:244:6:Acq_RtcSet	3
+../Drivers/APIs/Src/task_acq.c:264:13:rtc_cycle	9
+../Drivers/APIs/Src/task_acq.c:309:13:htu_init	2
+../Drivers/APIs/Src/task_acq.c:328:13:htu_cycle	15
+../Drivers/APIs/Src/task_acq.c:381:13:bmp_init	2
+../Drivers/APIs/Src/task_acq.c:397:13:bmp_cycle	12
+../Drivers/APIs/Src/task_acq.c:446:13:bh_init	2
+../Drivers/APIs/Src/task_acq.c:464:13:bh_cycle	8
+../Drivers/APIs/Src/task_acq.c:512:20:ds_status_name	6
+../Drivers/APIs/Src/task_acq.c:528:13:ds_reject	2
+../Drivers/APIs/Src/task_acq.c:552:13:ds_driver_init	5
+../Drivers/APIs/Src/task_acq.c:574:13:ds_init	4
+../Drivers/APIs/Src/task_acq.c:606:13:ds_stats_report	3
+../Drivers/APIs/Src/task_acq.c:627:13:ds_cycle	13
+../Drivers/APIs/Src/task_acq.c:687:6:Acq_Init	11
+../Drivers/APIs/Src/task_acq.c:756:6:Acq_Poll	6
+../Drivers/APIs/Src/task_acq.c:774:6:Task_Acquire	3

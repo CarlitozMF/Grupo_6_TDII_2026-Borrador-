@@ -1,0 +1,2 @@
+../Drivers/APIs/Src/bus_i2c.c:64:6:I2C_BusRecover	40	static
+../Drivers/APIs/Src/bus_i2c.c:111:6:I2C_ReadLines	16	static

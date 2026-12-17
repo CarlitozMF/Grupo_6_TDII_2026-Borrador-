@@ -1,0 +1,15 @@
+../Drivers/APIs/Src/uart_STM32.c:84:13:rx_rearm	8	static
+../Drivers/APIs/Src/uart_STM32.c:100:13:tx_kick	8	static
+../Drivers/APIs/Src/uart_STM32.c:126:6:UART_Driver_Init	16	static
+../Drivers/APIs/Src/uart_STM32.c:144:9:UART_Driver_SendChar	40	static,ignoring_inline_asm
+../Drivers/APIs/Src/uart_STM32.c:177:10:UART_Driver_SendString	24	static
+../Drivers/APIs/Src/uart_STM32.c:194:6:UART_Driver_StartReceive_IT	8	static
+../Drivers/APIs/Src/uart_STM32.c:201:9:UART_Driver_DataAvailable	4	static
+../Drivers/APIs/Src/uart_STM32.c:206:9:UART_Driver_ReadChar	16	static,ignoring_inline_asm
+../Drivers/APIs/Src/uart_STM32.c:225:6:UART_Driver_Process	24	static,ignoring_inline_asm
+../Drivers/APIs/Src/uart_STM32.c:247:10:UART_Driver_GetRxOverflowCount	4	static
+../Drivers/APIs/Src/uart_STM32.c:248:10:UART_Driver_GetTxOverflowCount	4	static
+../Drivers/APIs/Src/uart_STM32.c:249:10:UART_Driver_GetRxRearmFailCount	4	static
+../Drivers/APIs/Src/uart_STM32.c:253:6:UART_Driver_RxHandler	24	static
+../Drivers/APIs/Src/uart_STM32.c:275:6:UART_Driver_TxHandler	32	static,ignoring_inline_asm
+../Drivers/APIs/Src/uart_STM32.c:287:6:UART_Driver_ErrorHandler	32	static,ignoring_inline_asm

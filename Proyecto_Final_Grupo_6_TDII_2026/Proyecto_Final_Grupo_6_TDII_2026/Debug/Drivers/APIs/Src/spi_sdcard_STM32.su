@@ -1,0 +1,12 @@
+../Drivers/APIs/Src/spi_sdcard_STM32.c:88:13:SD_Log	16	static
+../Drivers/APIs/Src/spi_sdcard_STM32.c:110:16:SD_TransferByte	32	static
+../Drivers/APIs/Src/spi_sdcard_STM32.c:118:16:SD_WaitReady	24	static
+../Drivers/APIs/Src/spi_sdcard_STM32.c:128:13:SD_Deselect	8	static
+../Drivers/APIs/Src/spi_sdcard_STM32.c:135:16:SD_Select	8	static
+../Drivers/APIs/Src/spi_sdcard_STM32.c:145:13:SD_SetPrescaler	16	static
+../Drivers/APIs/Src/spi_sdcard_STM32.c:157:16:SD_SendCmd	24	static
+../Drivers/APIs/Src/spi_sdcard_STM32.c:193:16:SD_RxDataBlock	32	static
+../Drivers/APIs/Src/spi_sdcard_STM32.c:222:13:SPI_SD_Init	56	static
+../Drivers/APIs/Src/spi_sdcard_STM32.c:307:13:SPI_SD_ReadBlock	24	static
+../Drivers/APIs/Src/spi_sdcard_STM32.c:325:13:SPI_SD_WriteBlock	24	static
+../Drivers/APIs/Src/spi_sdcard_STM32.c:366:13:SPI_SD_GetSectorCount	48	static

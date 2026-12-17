@@ -1,0 +1,14 @@
+../Drivers/APIs/Src/htu2x_STM32.c:71:13:elapsed	16	static
+../Drivers/APIs/Src/htu2x_STM32.c:76:16:crc8	24	static
+../Drivers/APIs/Src/htu2x_STM32.c:88:13:last_was_nack	8	static
+../Drivers/APIs/Src/htu2x_STM32.c:94:13:recover_bus	8	static
+../Drivers/APIs/Src/htu2x_STM32.c:115:23:send_cmd	24	static
+../Drivers/APIs/Src/htu2x_STM32.c:125:23:read_raw	32	static
+../Drivers/APIs/Src/htu2x_STM32.c:151:13:should_retry_read	16	static
+../Drivers/APIs/Src/htu2x_STM32.c:158:23:fail	16	static
+../Drivers/APIs/Src/htu2x_STM32.c:171:16:HTU2X_Init	16	static
+../Drivers/APIs/Src/htu2x_STM32.c:187:16:HTU2X_StartMeasurement	8	static
+../Drivers/APIs/Src/htu2x_STM32.c:200:16:HTU2X_Process	16	static
+../Drivers/APIs/Src/htu2x_STM32.c:276:6:HTU2X_IsIdle	4	static
+../Drivers/APIs/Src/htu2x_STM32.c:281:6:HTU2X_GetData	16	static
+../Drivers/APIs/Src/htu2x_STM32.c:290:13:HTU2X_StatusToString	16	static

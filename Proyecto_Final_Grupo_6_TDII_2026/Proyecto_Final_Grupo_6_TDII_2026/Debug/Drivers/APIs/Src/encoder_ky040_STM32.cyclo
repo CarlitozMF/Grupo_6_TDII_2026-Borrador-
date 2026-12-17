@@ -1,0 +1,7 @@
+../Drivers/APIs/Src/encoder_ky040_STM32.c:67:23:ky040_read_state	3
+../Drivers/APIs/Src/encoder_ky040_STM32.c:74:23:ky040_clamp	3
+../Drivers/APIs/Src/encoder_ky040_STM32.c:85:6:KY040_Init	3
+../Drivers/APIs/Src/encoder_ky040_STM32.c:124:6:KY040_IRQ_Handler	9
+../Drivers/APIs/Src/encoder_ky040_STM32.c:169:9:KY040_GetPosition	2
+../Drivers/APIs/Src/encoder_ky040_STM32.c:177:6:KY040_SetPosition	2
+../Drivers/APIs/Src/encoder_ky040_STM32.c:185:9:KY040_IsButtonPressed	2

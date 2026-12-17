@@ -1,0 +1,32 @@
+C:/Users/Carlitoz MF/Documents/Microcontroladores/Tecnicas_Digitales2-2026/Proyecto_Final_Grupo_6_TDII_2026/Proyecto_Final_Grupo_6_TDII_2026/Drivers/APIs/Inc/time_service.h:75:20:Tick_Elapsed	1
+C:/Users/Carlitoz MF/Documents/Microcontroladores/Tecnicas_Digitales2-2026/Proyecto_Final_Grupo_6_TDII_2026/Proyecto_Final_Grupo_6_TDII_2026/Drivers/APIs/Inc/time_service.h:84:24:Time_Cycles	1
+../Drivers/APIs/Src/bringup.c:223:13:read_reset_cause	8
+../Drivers/APIs/Src/bringup.c:307:13:sd_write	3
+../Drivers/APIs/Src/bringup.c:316:13:sd_close	1
+../Drivers/APIs/Src/bringup.c:328:13:sd_relink_driver	1
+../Drivers/APIs/Src/bringup.c:339:13:sd_reset_spi	1
+../Drivers/APIs/Src/bringup.c:358:13:sd_open_once	10
+../Drivers/APIs/Src/bringup.c:413:13:sd_open	3
+../Drivers/APIs/Src/bringup.c:425:17:sd_retry_ms	2
+../Drivers/APIs/Src/bringup.c:443:13:build_record	2
+../Drivers/APIs/Src/bringup.c:470:13:fan_set_freq	1
+../Drivers/APIs/Src/bringup.c:495:6:Bringup_HwInit	6
+../Drivers/APIs/Src/bringup.c:601:6:Bringup_Service	51
+../Drivers/APIs/Src/bringup.c:756:6:Bringup_StepAcq	3
+../Drivers/APIs/Src/bringup.c:779:6:Bringup_StepControl	2
+../Drivers/APIs/Src/bringup.c:799:6:Bringup_StepLog	12
+../Drivers/APIs/Src/bringup.c:849:6:Bringup_StepComm	5
+../Drivers/APIs/Src/bringup.c:901:6:Bringup_FanSafe	1
+../Drivers/APIs/Src/bringup.c:911:6:Bringup_Flush	2
+../Drivers/APIs/Src/bringup.c:923:6:Bringup_Init	1
+../Drivers/APIs/Src/bringup.c:924:6:Bringup_Run	1
+../Drivers/APIs/Src/bringup.c:930:6:Bringup_FanIsAuto	1
+../Drivers/APIs/Src/bringup.c:936:6:Bringup_FanAuto	1
+../Drivers/APIs/Src/bringup.c:942:6:Bringup_FanManual	2
+../Drivers/APIs/Src/bringup.c:956:6:Bringup_SdIsOk	1
+../Drivers/APIs/Src/bringup.c:957:6:Bringup_SdIsHeld	1
+../Drivers/APIs/Src/bringup.c:958:6:Bringup_LogIsOn	1
+../Drivers/APIs/Src/bringup.c:959:10:Bringup_SdRecords	1
+../Drivers/APIs/Src/bringup.c:962:6:Bringup_LogSet	2
+../Drivers/APIs/Src/bringup.c:970:6:Bringup_SdEject	2
+../Drivers/APIs/Src/bringup.c:983:6:Bringup_SdMount	1
